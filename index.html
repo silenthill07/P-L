@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>حاسبة بيان الأرباح والخسائر</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* تخصيص بسيط لشكل الخط ليكون أكثر جاذبية للغة العربية */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fb;
+        }
+        .card {
+            box-shadow: 0 10px 25px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        .profit {
+            color: #10b981; /* زمردي - أخضر */
+        }
+        .loss {
+            color: #ef4444; /* أحمر */
+        }
+    </style>
+</head>
+<body class="p-4 sm:p-8 flex justify-center items-start min-h-screen">
+
+    <div id="app" class="w-full max-w-lg mx-auto bg-white p-6 sm:p-8 rounded-xl card border border-gray-100 mt-10">
+
+        <h1 class="text-3xl font-bold mb-6 text-center text-gray-800">حاسبة بيان الأرباح والخسائر</h1>
+        <p class="text-center text-gray-500 mb-8">أدخل البيانات المالية لحساب الربح الإجمالي والصافي.</p>
+
+        <!-- P&L Input Section -->
+        <div class="space-y-4 mb-8">
+
+            <!-- الإيرادات (Revenues) -->
+            <div>
+                <label for="revenues" class="block text-sm font-medium text-gray-700 mb-1">الإيرادات (Revenues)</label>
+                <input type="number" id="revenues" placeholder="إجمالي المبيعات المحققة" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" value="100000" min="0">
+            </div>
+
+            <!-- تكلفة البضاعة المباعة (COGS) -->
+            <div>
+                <label for="cogs" class="block text-sm font-medium text-gray-700 mb-1">تكلفة البضاعة المباعة (COGS)</label>
+                <input type="number" id="cogs" placeholder="تكاليف إنتاج أو شراء البضاعة" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" value="40000" min="0">
+            </div>
+
+            <!-- المصاريف التشغيلية (Operating Expenses) -->
+            <div>
+                <label for="opex" class="block text-sm font-medium text-gray-700 mb-1">المصاريف التشغيلية (Operating Expenses)</label>
+                <input type="number" id="opex" placeholder="مثل الإيجار والرواتب والمرافق" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" value="30000" min="0">
+            </div>
+
+            <!-- نسبة حقوق الامتياز (Royalty Percentage) - حقل جديد -->
+            <div>
+                <label for="royaltyRate" class="block text-sm font-medium text-gray-700 mb-1">نسبة حقوق الامتياز (%)</label>
+                <input type="number" id="royaltyRate" placeholder="أدخل النسبة المئوية من الإيرادات" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-emerald-500 focus:border-emerald-500" value="5" min="0" max="100">
+            </div>
+
+            <button onclick="calculatePnl()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 mt-4 rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline-block ml-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0h.01M9 19h.01M15 19v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0h.01M21 19v-6a2 2 0 00-2-2h-2a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0h.01" />
+                </svg>
+                حساب النتائج
+            </button>
+        </div>
+
+        <!-- Results Section -->
+        <div class="border-t border-gray-200 pt-6 space-y-4">
+            <h2 class="text-xl font-semibold text-gray-800 text-center mb-4">ملخص البيان المالي</h2>
+
+            <!-- إجمالي الربح (Gross Profit) -->
+            <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                <span class="font-medium text-gray-600">إجمالي الربح (Gross Profit)</span>
+                <span id="grossProfitResult" class="text-lg font-bold text-gray-800">0.00</span>
+            </div>
+            
+            <!-- قيمة حقوق الامتياز (Royalty Amount) - حقل عرض جديد -->
+            <div class="flex justify-between items-center p-3 bg-yellow-50 rounded-lg">
+                <span class="font-medium text-gray-600">حقوق الامتياز (Royalty Fee)</span>
+                <span id="royaltyAmountResult" class="text-lg font-bold text-gray-800">0.00</span>
+            </div>
+
+            <!-- صافي الربح (أو الخسارة) (Net Profit or Loss) -->
+            <div class="flex justify-between items-center p-4 rounded-lg border-2 border-dashed border-emerald-300 bg-emerald-50/50">
+                <span class="font-bold text-lg text-gray-700">صافي الربح (أو الخسارة)</span>
+                <span id="netProfitResult" class="text-2xl font-extrabold profit">0.00</span>
+            </div>
+        </div>
+
+        <!-- Error/Message Box -->
+        <div id="messageBox" class="mt-4 p-3 bg-red-100 text-red-700 rounded-lg hidden text-sm">
+            الرجاء إدخال قيم موجبة صالحة في جميع الحقول.
+        </div>
+        
+        <!-- حقوق الطبع والنشر -->
+        <footer class="mt-8 pt-4 border-t border-gray-100 text-center text-xs text-gray-400">
+            &copy; 2025 حقوق الطبع محفوظة لـ Ahmed El-Kholy
+        </footer>
+
+    </div>
+
+    <script>
+        // دالة تحويل الرقم إلى تنسيق عملة (مع فاصلة الآلاف)
+        const formatCurrency = (number) => {
+            return number.toLocaleString('ar-EG', { style: 'decimal', minimumFractionDigits: 2 });
+        };
+
+        // دالة الحساب الرئيسية
+        function calculatePnl() {
+            // جلب القيم المدخلة
+            const revenuesInput = document.getElementById('revenues');
+            const cogsInput = document.getElementById('cogs');
+            const opexInput = document.getElementById('opex');
+            const royaltyRateInput = document.getElementById('royaltyRate'); // NEW
+
+            const messageBox = document.getElementById('messageBox');
+            messageBox.classList.add('hidden'); // إخفاء رسالة الخطأ في البداية
+
+            // تحويل القيم إلى أرقام
+            const revenues = parseFloat(revenuesInput.value) || 0;
+            const cogs = parseFloat(cogsInput.value) || 0;
+            const opex = parseFloat(opexInput.value) || 0;
+            const royaltyRate = parseFloat(royaltyRateInput.value) || 0; // NEW
+
+            // التحقق من صحة المدخلات (يجب أن تكون أرقام موجبة، ونسبة حقوق الامتياز بين 0 و 100)
+            if (revenues < 0 || cogs < 0 || opex < 0 || royaltyRate < 0 || royaltyRate > 100) {
+                messageBox.textContent = "الرجاء إدخال قيم موجبة صالحة. نسبة حقوق الامتياز يجب أن تكون بين 0 و 100.";
+                messageBox.classList.remove('hidden');
+                return;
+            }
+
+            // 1. حساب إجمالي الربح (Gross Profit)
+            const grossProfit = revenues - cogs;
+            
+            // 2. حساب قيمة حقوق الامتياز (Royalty Amount)
+            const royaltyAmount = revenues * (royaltyRate / 100);
+
+            // 3. حساب صافي الربح (Net Profit or Loss)
+            // صافي الربح = إجمالي الربح - المصاريف التشغيلية - قيمة حقوق الامتياز
+            const netProfit = grossProfit - opex - royaltyAmount;
+
+            // عرض النتائج
+            const grossProfitResult = document.getElementById('grossProfitResult');
+            const royaltyAmountResult = document.getElementById('royaltyAmountResult'); // NEW
+            const netProfitResult = document.getElementById('netProfitResult');
+
+            // تحديث إجمالي الربح
+            grossProfitResult.textContent = formatCurrency(grossProfit);
+            
+            // تحديث قيمة حقوق الامتياز
+            royaltyAmountResult.textContent = formatCurrency(royaltyAmount); // NEW
+
+            // تحديث صافي الربح (مع تغيير اللون حسب ما إذا كان ربحاً أو خسارة)
+            netProfitResult.textContent = formatCurrency(Math.abs(netProfit));
+            netProfitResult.classList.remove('profit', 'loss');
+
+            if (netProfit >= 0) {
+                netProfitResult.classList.add('profit');
+                // إضافة كلمة "ربح" أو تغيير اللون للدلالة على الربح
+                if (netProfit === 0) {
+                     netProfitResult.textContent = '0.00';
+                } else {
+                    netProfitResult.textContent = formatCurrency(netProfit) + ' (ربح)';
+                }
+            } else {
+                netProfitResult.classList.add('loss');
+                netProfitResult.textContent = formatCurrency(Math.abs(netProfit)) + ' (خسارة)';
+            }
+        }
+
+        // تشغيل الدالة تلقائياً عند تحميل الصفحة مع القيم الافتراضية
+        window.onload = function() {
+            calculatePnl();
+            
+            // إضافة مستمعي الأحداث لتحديث الحسابات عند تغيير أي حقل
+            document.getElementById('revenues').addEventListener('input', calculatePnl);
+            document.getElementById('cogs').addEventListener('input', calculatePnl);
+            document.getElementById('opex').addEventListener('input', calculatePnl);
+            document.getElementById('royaltyRate').addEventListener('input', calculatePnl); // NEW LISTENER
+        };
+    </script>
+</body>
+</html>
+
+  
